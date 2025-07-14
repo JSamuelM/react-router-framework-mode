@@ -1,7 +1,7 @@
-import { Outlet } from "react-router"
+import { NavLink, Outlet } from "react-router"
 import { Button } from "~/components/ui/button"
 import { ScrollArea } from "~/components/ui/scroll-area"
-import { X } from "lucide-react"
+import { LogOut, X } from "lucide-react"
 
 const ChatLayout = () => {
   return (
@@ -14,23 +14,27 @@ const ChatLayout = () => {
             <span className="font-semibold">NexTalk</span>
           </div>
         </div>
-        <ScrollArea className="h-[calc(100vh-64px)]">
+        <ScrollArea className="h-[calc(100vh-130px)]">
           <div className="space-y-4 p-4">
             <div className="space-y-1">
               <h3 className="px-2 text-sm font-semibold">Contacts</h3>
               <div className="space-y-1">
-                <Button variant="secondary" className="w-full justify-start">
+                <NavLink to="/chat" className={({ isActive }) =>
+                    `flex items-center p-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors ${isActive ? 'bg-gray-200 text-black' : ''}`
+                  }>
                   <div className="h-6 w-6 rounded-full bg-blue-500 mr-2 flex-shrink-0 flex items-center justify-center text-white text-xs">
                     G5
                   </div>
                   G5 Customer
-                </Button>
-                <Button variant="ghost" className="w-full justify-start">
+                </NavLink>
+                <NavLink to="/chat/ABC" className={({ isActive }) =>
+                    `flex items-center p-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors ${isActive ? 'bg-gray-200 text-black' : ''}`
+                  }>
                   <div className="h-6 w-6 rounded-full bg-green-500 mr-2 flex-shrink-0 flex items-center justify-center text-white text-xs">
                     JD
                   </div>
                   John Doe
-                </Button>
+                </NavLink>
                 <Button variant="ghost" className="w-full justify-start">
                   <div className="h-6 w-6 rounded-full bg-purple-500 mr-2 flex-shrink-0 flex items-center justify-center text-white text-xs">
                     AS
@@ -68,6 +72,13 @@ const ChatLayout = () => {
             </div>
           </div>
         </ScrollArea>
+
+        <div className="p-4 border-t">
+          <Button variant="default" className="w-full text-center">
+            <LogOut />
+            <span className="text-sm">Log out</span>
+          </Button>
+        </div>
       </div>
 
       {/* Main Content */}
