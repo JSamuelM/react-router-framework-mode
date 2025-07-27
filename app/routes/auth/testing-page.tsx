@@ -1,5 +1,30 @@
-import { NavLink } from "react-router";
+import { Form, NavLink, useNavigation } from "react-router";
 import type { Route } from "./+types/testing-page";
+import { sleep } from "~/lib/sleep";
+
+export async function action({ request }: Route.ActionArgs) {
+  await sleep(1000);
+  const data = await request.formData();
+  const name = data.get("name");
+  const allData = Object.fromEntries(data);
+  
+  console.log('Server Action called');
+  console.log({ name, allData });
+  
+  return { ok: true, message: "Server Action executed successfully" };
+}
+
+export async function clientAction({ serverAction, request }: Route.ClientActionArgs) {
+  await sleep(1000);
+
+  const formData = await request.clone().formData();
+  const allData = Object.fromEntries(formData);
+  // can still call the server action if needed
+  const data = await serverAction();
+  // return data;
+  return { message: "Client Action executed successfully", data, allData };
+}
+
 
 export async function loader() {
   console.log("Hello from the loader! - server");
@@ -16,13 +41,19 @@ export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
   return { message: "Hello from the client loader! - client", serverData: serverData };
 }
 
-
-export default function MyRouteComponent({
+export default function TestingPage({
   loaderData,
   actionData,
   params,
   matches,
 }: Route.ComponentProps) {
+
+  const navigation = useNavigation();
+  const isPosting = navigation.state === "submitting";
+
+  console.log({navigation, isPosting});
+  
+
   return (
     <div>
       <h1 className="font-bold text-2xl">Testing Page</h1>
@@ -34,6 +65,14 @@ export default function MyRouteComponent({
       <NavLink to="/auth/testing-args/ABC-123/Juan/25" className={({ isPending }) => isPending ? "text-red-500 underline text-2xl" : "text-blue-500 underline text-2xl"}>
         Testing Args
       </NavLink>
+
+      <Form className="mt-2 flex gap-2" method="post">
+        <input className="border-2 border-gray-300 rounded-md p-2" type="text" name="name" />
+        <input className="border-2 border-gray-300 rounded-md p-2" type="text" name="age" />
+        <button disabled={isPosting} className="bg-blue-500 text-white rounded-md px-4 py-2 disabled:opacity-50" type="submit">
+          { isPosting ? "Submitting..." : "Submit" }
+        </button>
+      </Form>
     </div>
   );
 }
