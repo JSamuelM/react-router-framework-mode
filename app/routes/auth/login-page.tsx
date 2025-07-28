@@ -7,6 +7,7 @@ import { Label } from "~/components/ui/label";
 import placeholder from '~/assets/images/placeholder.svg';
 import type { Route } from "./+types/login-page";
 import { commitSession, getSession } from "~/sessions.server";
+import { useEffect } from "react";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await getSession(request.headers.get('Cookie'));
@@ -38,12 +39,21 @@ export async function action({
   const password = form.get("password");
   
   if (email === "algo@google.com") {
-    session.flash("error", "This is a testing account, please use the testing login instead.");
-    return redirect("/auth/login?error=Invalid email", {
+    session.flash("error", "Invalid email");
+    // return redirect("/auth/login?error=Invalid email", {
+    //   headers: {
+    //     "Set-Cookie": await commitSession(session),
+    //   },
+    // });
+    return data({
+      error: "Invalid email!",
+    }, {
       headers: {
         "Set-Cookie": await commitSession(session),
       },
-    });
+      status: 400,
+      statusText: "Bad Request",
+    })
   }
 
   session.set("userId", "U1-12345");
@@ -57,13 +67,20 @@ export async function action({
   });
 }
 
-const LoginPage = () => {
-
+const LoginPage = ({ actionData }: Route.ComponentProps) => {
   const navigate = useNavigate();
+
+  console.log('actionData', actionData?.error);
 
   const onAppeSignIn = () => {
     navigate('/auth/testing');
   }
+
+  useEffect(() => {
+    if (actionData?.error) {
+      alert(actionData.error);
+    }
+  }, []);
 
   return (
     <div className="flex flex-col gap-6">
